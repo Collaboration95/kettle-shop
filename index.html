@@ -24,6 +24,7 @@ aside{background:#fff;border-radius:10px;padding:16px;align-self:start}
     <h2>Your cart</h2>
     <div id="lines"><p class="empty">Your cart is empty.</p></div>
     <!--DISCOUNT_UI-->
+    <div class="line"><span>Shipping</span><span id="shipping">$0.00</span></div>
     <div class="line total"><span>Total</span><span id="total">$0.00</span></div>
     <button id="checkout" style="width:100%">Place order</button>
     <div id="done"></div>
@@ -39,6 +40,8 @@ const cart = {};
 let discount = 0; // dollars off
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => '$' + n.toFixed(2);
+const FREE_SHIPPING_MIN = 50;
+const shippingFor = (sub) => sub === 0 ? 0 : (sub > FREE_SHIPPING_MIN ? 0 : 5);
 const subtotal = () => PRODUCTS.reduce((s, p) => s + (cart[p.id] || 0) * p.price, 0);
 
 $('products').innerHTML = PRODUCTS.map(p => `
@@ -54,7 +57,9 @@ function render() {
     ? items.map(p => `<div class="line"><span>${p.name} × ${cart[p.id]}</span><span>${fmt(p.price * cart[p.id])}</span></div>`).join('')
     : '<p class="empty">Your cart is empty.</p>';
   $('cartCount').textContent = Object.values(cart).reduce((a, b) => a + b, 0);
-  $('total').textContent = fmt(Math.max(0, subtotal() - discount));
+  const ship = shippingFor(subtotal());
+  $('shipping').textContent = ship ? fmt(ship) : (subtotal() ? 'Free' : fmt(0));
+  $('total').textContent = fmt(Math.max(0, subtotal() - discount) + ship);
 }
 
 $('checkout').onclick = () => {
