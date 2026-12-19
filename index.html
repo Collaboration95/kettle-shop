@@ -13,6 +13,7 @@ main{max-width:900px;margin:0 auto;padding:20px;display:grid;grid-template-colum
 button{padding:9px 12px;font-size:14px;border:0;border-radius:8px;background:#1d1b18;color:#fff;cursor:pointer}
 aside{background:#fff;border-radius:10px;padding:16px;align-self:start}
 .line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.rm{padding:2px 8px;font-size:12px;margin-left:8px;background:#b3261e}
 .total{font-weight:700;font-size:18px;border:0}input{padding:8px;font-size:14px;border:1px solid #ccc;border-radius:8px;width:100%}
 #msg{font-size:13px;min-height:18px;margin:6px 0}.ok{color:#0a7d2c}.err{color:#b3261e}
 #done{margin-top:10px;font-weight:600;color:#0a7d2c}.empty{color:#999;font-size:14px}
@@ -51,8 +52,11 @@ document.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
 function render() {
   const items = PRODUCTS.filter(p => cart[p.id]);
   $('lines').innerHTML = items.length
-    ? items.map(p => `<div class="line"><span>${p.name} × ${cart[p.id]}</span><span>${fmt(p.price * cart[p.id])}</span></div>`).join('')
+    ? items.map(p => `<div class="line"><span>${p.name} × ${cart[p.id]}</span><span>${fmt(p.price * cart[p.id])} <button class="rm" data-remove="${p.id}" aria-label="Remove ${p.name}">✕ Remove</button></span></div>`).join('')
     : '<p class="empty">Your cart is empty.</p>';
+  document.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+    delete cart[items[0].id]; render();
+  });
   $('cartCount').textContent = Object.values(cart).reduce((a, b) => a + b, 0);
   $('total').textContent = fmt(Math.max(0, subtotal() - discount));
 }
