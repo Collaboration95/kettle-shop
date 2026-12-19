@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kettle & Co.</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#f5f3ef;color:#1d1b18}
+header{background:#1d1b18;color:#f5f3ef;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px}#cartCount{background:#e8b04a;color:#1d1b18;border-radius:12px;padding:2px 10px;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 320px;gap:20px}
+@media (max-width:700px){main{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border-radius:10px;padding:14px}.card h3{margin:6px 0;font-size:15px}
+.price{color:#6b665e}.card button{margin-top:8px;width:100%}
+button{padding:9px 12px;font-size:14px;border:0;border-radius:8px;background:#1d1b18;color:#fff;cursor:pointer}
+aside{background:#fff;border-radius:10px;padding:16px;align-self:start}
+.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.total{font-weight:700;font-size:18px;border:0}input{padding:8px;font-size:14px;border:1px solid #ccc;border-radius:8px;width:100%}
+#msg{font-size:13px;min-height:18px;margin:6px 0}.ok{color:#0a7d2c}.err{color:#b3261e}
+#done{margin-top:10px;font-weight:600;color:#0a7d2c}.empty{color:#999;font-size:14px}
+</style></head><body>
+<header><b>Kettle &amp; Co.</b><span>Cart <span id="cartCount">0</span></span></header>
+<main>
+  <section><h2>Shop</h2><div class="grid" id="products"></div></section>
+  <aside>
+    <h2>Your cart</h2>
+    <div id="lines"><p class="empty">Your cart is empty.</p></div>
+    <!--DISCOUNT_UI-->
+    <div class="line total"><span>Total</span><span id="total">$0.00</span></div>
+    <button id="checkout" style="width:100%">Place order</button>
+    <div id="done"></div>
+  </aside>
+</main>
+<script>
+const PRODUCTS = [
+  { id: 'kettle', name: 'Gooseneck kettle', price: 60 },
+  { id: 'grinder', name: 'Hand grinder', price: 30 },
+  { id: 'beans', name: 'Single-origin beans', price: 10 },
+];
+const cart = {};
+let discount = 0; // dollars off
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => '$' + n.toFixed(2);
+const subtotal = () => PRODUCTS.reduce((s, p) => s + (cart[p.id] || 0) * p.price, 0);
+
+$('products').innerHTML = PRODUCTS.map(p => `
+  <div class="card"><h3>${p.name}</h3><div class="price">${fmt(p.price)}</div>
+  <button data-id="${p.id}">Add to cart</button></div>`).join('');
+document.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+  cart[b.dataset.id] = (cart[b.dataset.id] || 0) + 1; render();
+});
+
+function render() {
+  const items = PRODUCTS.filter(p => cart[p.id]);
+  $('lines').innerHTML = items.length
+    ? items.map(p => `<div class="line"><span>${p.name} × ${cart[p.id]}</span><span>${fmt(p.price * cart[p.id])}</span></div>`).join('')
+    : '<p class="empty">Your cart is empty.</p>';
+  $('cartCount').textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+  $('total').textContent = fmt(Math.max(0, subtotal() - discount));
+}
+
+$('checkout').onclick = () => {
+  if (!subtotal()) { $('done').textContent = ''; alert('Your cart is empty'); return; }
+  $('done').textContent = 'Order placed — thank you! Total charged: ' + $('total').textContent;
+};
+//DISCOUNT_JS
+render();
+</script></body></html>

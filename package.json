@@ -1,0 +1,5 @@
+{
+  "name": "kettle-shop",
+  "private": true,
+  "scripts": { "start": "node server.js" }
+}
