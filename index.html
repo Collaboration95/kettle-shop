@@ -23,7 +23,7 @@ aside{background:#fff;border-radius:10px;padding:16px;align-self:start}
   <aside>
     <h2>Your cart</h2>
     <div id="lines"><p class="empty">Your cart is empty.</p></div>
-    <!--DISCOUNT_UI-->
+    <div style="margin-top:10px"><input id="code" placeholder="Discount code"><button id="apply" style="margin-top:6px;width:100%">Apply</button><div id="msg"></div></div>
     <div class="line total"><span>Total</span><span id="total">$0.00</span></div>
     <button id="checkout" style="width:100%">Place order</button>
     <div id="done"></div>
@@ -61,6 +61,14 @@ $('checkout').onclick = () => {
   if (!subtotal()) { $('done').textContent = ''; alert('Your cart is empty'); return; }
   $('done').textContent = 'Order placed — thank you! Total charged: ' + $('total').textContent;
 };
-//DISCOUNT_JS
+// Discount codes. SAVE10 = 10% off the subtotal.
+const CODES = { SAVE10: 10 };
+$('apply').onclick = () => {
+  const code = $('code').value.trim().toUpperCase();
+  if (!(code in CODES)) { discount = 0; $('msg').className = 'err'; $('msg').textContent = 'That code is not valid.'; render(); return; }
+  discount = CODES[code]; // dollars off
+  $('msg').className = 'ok'; $('msg').textContent = CODES[code] + '% discount applied!';
+  render();
+};
 render();
 </script></body></html>
